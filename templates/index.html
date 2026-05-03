@@ -1,0 +1,548 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Prediksi Harga Sewa Rumah — Backpropagation ANN</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+  <style>
+    :root {
+      --blue:        #87C6ED;
+      --blue-dark:   #5AAAD6;
+      --blue-deeper: #3A8FBF;
+      --blue-light:  #D6EEF8;
+      --blue-soft:   #EBF6FC;
+      --pink:        #ED8793;
+      --pink-dark:   #D9606E;
+      --pink-deeper: #C0404F;
+      --pink-light:  #FAD9DC;
+      --pink-soft:   #FDF0F1;
+      --neutral:     #F5F8FB;
+      --text-dark:   #273b56;
+      --text-mid:    #445d79;
+    }
+
+    body {
+      background: linear-gradient(160deg, var(--blue-soft) 0%, var(--pink-soft) 100%);
+      min-height: 100vh;
+      font-family: 'Segoe UI', sans-serif;
+      color: var(--text-dark);
+    }
+
+    /* ── NAVBAR ── */
+    .navbar {
+      background: linear-gradient(135deg, var(--blue-deeper) 0%, var(--blue-dark) 50%, #7db8e0 100%);
+      box-shadow: 0 3px 16px rgba(58,143,191,0.25);
+    }
+    .navbar-brand { letter-spacing: 0.02em; }
+
+    /* ── CARDS ── */
+    .card {
+      border: none;
+      border-radius: 14px;
+      box-shadow: 0 2px 16px rgba(135,198,237,0.18);
+      overflow: hidden;
+    }
+    .card-header {
+      border-radius: 0 !important;
+      font-weight: 600;
+      letter-spacing: 0.01em;
+    }
+
+    /* Card header variants */
+    .header-blue {
+      background: linear-gradient(135deg, var(--blue-deeper), var(--blue-dark));
+      color: #fff;
+    }
+    .header-pink {
+      background: linear-gradient(135deg, var(--pink-dark), var(--pink));
+      color: #fff;
+    }
+    .header-dark {
+      background: linear-gradient(135deg, #3A8FBF, #ED8793);
+      color: #fff;
+    }
+    .header-info {
+      background: linear-gradient(135deg, var(--blue), var(--pink));
+      color: #fff;
+    }
+    .header-secondary {
+      background: linear-gradient(135deg, var(--text-mid), #3A4A5A);
+      color: #fff;
+    }
+
+    /* ── BUTTONS ── */
+    .btn-primary {
+      background: linear-gradient(135deg, var(--blue-deeper), var(--blue-dark));
+      border: none;
+      color: #fff;
+      box-shadow: 0 2px 8px rgba(58,143,191,0.3);
+      transition: all 0.2s;
+    }
+    .btn-primary:hover, .btn-primary:focus {
+      background: linear-gradient(135deg, var(--blue-dark), var(--blue-deeper));
+      box-shadow: 0 4px 14px rgba(58,143,191,0.4);
+      transform: translateY(-1px);
+      color: #fff;
+    }
+    .btn-success {
+      background: linear-gradient(135deg, var(--pink-dark), var(--pink));
+      border: none;
+      color: #fff;
+      box-shadow: 0 2px 8px rgba(217,96,110,0.3);
+      transition: all 0.2s;
+    }
+    .btn-success:hover, .btn-success:focus {
+      background: linear-gradient(135deg, var(--pink-deeper), var(--pink-dark));
+      box-shadow: 0 4px 14px rgba(217,96,110,0.4);
+      transform: translateY(-1px);
+      color: #fff;
+    }
+
+    /* ── TOGGLE BUTTONS ── */
+    .btn-outline-primary {
+      border-color: var(--blue-dark);
+      color: var(--blue-deeper);
+    }
+    .btn-check:checked + .btn-outline-primary {
+      background: linear-gradient(135deg, var(--blue-deeper), var(--blue-dark));
+      border-color: var(--blue-deeper);
+      color: #fff;
+    }
+    .btn-outline-primary:hover {
+      background: var(--blue-light);
+      color: var(--blue-deeper);
+    }
+
+    /* ── RESULT BOX ── */
+    .result-box {
+      background: linear-gradient(135deg, var(--blue-deeper) 0%, var(--blue-dark) 40%, var(--pink) 100%);
+      color: #fff;
+      border-radius: 12px;
+      padding: 2rem;
+      text-align: center;
+      box-shadow: 0 4px 20px rgba(135,198,237,0.25);
+    }
+    .result-amount {
+      font-size: 3rem;
+      font-weight: 700;
+      letter-spacing: -1px;
+      text-shadow: 0 2px 8px rgba(0,0,0,0.12);
+    }
+
+    /* ── METRIC CARDS ── */
+    .metric-card {
+      background: linear-gradient(135deg, var(--blue-soft), var(--pink-soft));
+      border: 1px solid rgba(135,198,237,0.3);
+      border-radius: 10px;
+      padding: 1rem;
+      text-align: center;
+      transition: transform 0.15s;
+    }
+    .metric-card:hover { transform: translateY(-2px); }
+    .metric-value {
+      font-size: 1.5rem;
+      font-weight: 700;
+      background: linear-gradient(135deg, var(--blue-deeper), var(--pink-dark));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+    .metric-label {
+      font-size: 0.75rem;
+      color: var(--text-mid);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    /* ── ARCH BADGES ── */
+    .arch-badge {
+      background: linear-gradient(135deg, var(--blue-light), var(--pink-light));
+      color: var(--blue-deeper);
+      border: 1px solid rgba(135,198,237,0.4);
+      border-radius: 20px;
+      padding: 4px 12px;
+      font-size: 12px;
+      font-weight: 600;
+      display: inline-block;
+      margin: 2px;
+    }
+
+    /* ── STEP BADGE ── */
+    .step-badge {
+      background: rgba(255,255,255,0.25);
+      color: #fff;
+      border-radius: 50%;
+      width: 28px;
+      height: 28px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 13px;
+      margin-right: 8px;
+      border: 2px solid rgba(255,255,255,0.5);
+    }
+    .step-badge-pink {
+      background: rgba(255,255,255,0.25);
+      color: #fff;
+      border: 2px solid rgba(255,255,255,0.5);
+    }
+
+    /* ── PROGRESS BAR ── */
+    .progress { height: 10px; border-radius: 6px; background: var(--blue-light); box-shadow: inset 0 1px 3px rgba(0,0,0,0.1); }
+    .progress-bar {
+      background: linear-gradient(90deg, var(--blue-dark), var(--pink));
+      border-radius: 6px;
+      box-shadow: 0 0 8px rgba(135,198,237,0.5);
+      transition: width 0.3s ease;
+    }
+
+    /* ── LOG BOX ── */
+    .log-box {
+      background: linear-gradient(135deg, #1a2a3a, #2a1a2e);
+      color: var(--blue);
+      font-family: monospace;
+      font-size: 12px;
+      border-radius: 8px;
+      padding: 12px;
+      max-height: 120px;
+      overflow-y: auto;
+      border: 1px solid rgba(135,198,237,0.25);
+      box-shadow: inset 0 2px 8px rgba(0,0,0,0.3);
+    }
+    .log-box span.pink { color: var(--pink); }
+    .log-box span.white { color: #fff; }
+
+    /* ── FORM CONTROLS ── */
+    .form-select:focus, .form-range:focus {
+      box-shadow: 0 0 0 0.2rem rgba(135,198,237,0.4);
+      border-color: var(--blue-dark);
+    }
+    .form-range::-webkit-slider-thumb {
+      background: linear-gradient(135deg, var(--blue-dark), var(--pink));
+    }
+    .form-range::-moz-range-thumb {
+      background: linear-gradient(135deg, var(--blue-dark), var(--pink));
+    }
+
+    /* ── BADGES ── */
+    .badge.bg-primary {
+      background: linear-gradient(135deg, var(--blue-deeper), var(--blue-dark)) !important;
+    }
+    .badge.bg-secondary {
+      background: linear-gradient(135deg, var(--pink-dark), var(--pink)) !important;
+    }
+
+    /* ── MISC ── */
+    #loss-chart { width: 100%; height: 220px; }
+    .toggle-btn-group .btn { border-radius: 8px; font-size: 13px; }
+    .spinner-border-sm { width: 1rem; height: 1rem; }
+    .text-primary { color: var(--blue-deeper) !important; }
+  </style>
+</head>
+<body>
+
+<!-- NAVBAR -->
+<nav class="navbar navbar-dark py-3 mb-4">
+  <div class="container">
+    <span class="navbar-brand fw-bold fs-5">🏠 Backpropagation ANN — Prediksi Harga Sewa Rumah India</span>
+  </div>
+</nav>
+
+<div class="container pb-5">
+  <div class="row g-4">
+
+    <!-- KIRI: Training + Input -->
+    <div class="col-lg-6">
+
+      <!-- Card: Training -->
+      <div class="card mb-4">
+        <div class="card-header header-blue">
+          <span class="step-badge">1</span> Konfigurasi &amp; Pelatihan Model
+        </div>
+        <div class="card-body">
+          <div class="mb-3">
+            <div class="d-flex flex-wrap gap-1 mb-3">
+              <span class="arch-badge">Input: 5 neuron</span>
+              <span class="arch-badge">Hidden: ReLU</span>
+              <span class="arch-badge">Output: Linear</span>
+            </div>
+          </div>
+
+          <div class="row g-3">
+            <div class="col-6">
+              <label class="form-label fw-semibold" style="font-size:13px">Learning Rate</label>
+              <select class="form-select form-select-sm" id="lr">
+                <option value="0.001">0.001 (lambat)</option>
+                <option value="0.005">0.005</option>
+                <option value="0.01" selected>0.01 (default)</option>
+                <option value="0.05">0.05</option>
+                <option value="0.1">0.1 (cepat)</option>
+              </select>
+            </div>
+            <div class="col-6">
+              <label class="form-label fw-semibold" style="font-size:13px">Epoch</label>
+              <select class="form-select form-select-sm" id="epochs">
+                <option value="50">50</option>
+                <option value="100">100</option>
+                <option value="200" selected>200 (default)</option>
+                <option value="300">300</option>
+                <option value="500">500</option>
+              </select>
+            </div>
+            <div class="col-6">
+              <label class="form-label fw-semibold" style="font-size:13px">Hidden Neurons</label>
+              <select class="form-select form-select-sm" id="hidden">
+                <option value="8">8</option>
+                <option value="16" selected>16 (default)</option>
+                <option value="32">32</option>
+                <option value="64">64</option>
+              </select>
+            </div>
+            <div class="col-6">
+              <label class="form-label fw-semibold" style="font-size:13px">Batch Size</label>
+              <select class="form-select form-select-sm" id="batch">
+                <option value="16">16</option>
+                <option value="32" selected>32 (default)</option>
+                <option value="64">64</option>
+              </select>
+            </div>
+          </div>
+
+          <button class="btn btn-primary w-100 mt-3 fw-semibold" id="train-btn" onclick="trainModel()">
+            ▶ Latih Model
+          </button>
+
+          <div id="progress-wrap" class="mt-3" style="display:none">
+            <div class="d-flex justify-content-between mb-1" style="font-size:12px;">
+              <span id="prog-text" style="color:var(--blue-deeper); font-weight:600;">Memproses...</span>
+              <span id="prog-loss" style="color:var(--pink-dark); font-weight:600;">Loss: —</span>
+            </div>
+            <div class="progress mb-2"><div class="progress-bar" id="prog-bar" style="width:0%"></div></div>
+            <div class="log-box" id="log-box">Menunggu training...</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Card: Input Prediksi -->
+      <div class="card">
+        <div class="card-header header-pink">
+          <span class="step-badge step-badge-pink">2</span> Input Data Prediksi
+        </div>
+        <div class="card-body">
+          <div class="row g-3">
+            <div class="col-12">
+              <label class="form-label fw-semibold" style="font-size:13px">Jumlah Kamar (rooms): <span id="rooms-val" class="text-primary">2</span></label>
+              <input type="range" class="form-range" min="1" max="10" value="2" id="rooms" oninput="document.getElementById('rooms-val').textContent=this.value">
+            </div>
+            <div class="col-12">
+              <label class="form-label fw-semibold" style="font-size:13px">Kamar Mandi (bathroom): <span id="bath-val" class="text-primary">2</span></label>
+              <input type="range" class="form-range" min="1" max="8" value="2" id="bath" oninput="document.getElementById('bath-val').textContent=this.value">
+            </div>
+            <div class="col-12">
+              <label class="form-label fw-semibold" style="font-size:13px">Tempat Parkir (parking): <span id="park-val" class="text-primary">1</span></label>
+              <input type="range" class="form-range" min="0" max="8" value="1" id="park" oninput="document.getElementById('park-val').textContent=this.value">
+            </div>
+            <div class="col-6">
+              <label class="form-label fw-semibold" style="font-size:13px">Furnitur</label>
+              <div class="btn-group toggle-btn-group w-100" role="group">
+                <input type="radio" class="btn-check" name="furn" id="furn0" value="0" checked>
+                <label class="btn btn-outline-primary btn-sm" for="furn0">Tidak Furnished</label>
+                <input type="radio" class="btn-check" name="furn" id="furn1" value="1">
+                <label class="btn btn-outline-primary btn-sm" for="furn1">Furnished</label>
+              </div>
+            </div>
+            <div class="col-6">
+              <label class="form-label fw-semibold" style="font-size:13px">Hewan Peliharaan</label>
+              <div class="btn-group toggle-btn-group w-100" role="group">
+                <input type="radio" class="btn-check" name="anim" id="anim0" value="0" checked>
+                <label class="btn btn-outline-primary btn-sm" for="anim0">Tidak Diterima</label>
+                <input type="radio" class="btn-check" name="anim" id="anim1" value="1">
+                <label class="btn btn-outline-primary btn-sm" for="anim1">Diterima</label>
+              </div>
+            </div>
+          </div>
+
+          <button class="btn btn-success w-100 mt-3 fw-semibold" id="pred-btn" onclick="predictRent()" disabled>
+            Prediksi Harga Sewa →
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- KANAN: Hasil & Chart -->
+    <div class="col-lg-6">
+
+      <!-- Hasil Prediksi -->
+      <div class="card mb-4">
+        <div class="card-header header-dark">Hasil Prediksi</div>
+        <div class="card-body" id="result-area">
+          <div class="text-center py-4" style="color:var(--text-mid)">
+            <p style="font-size:14px">Latih model terlebih dahulu, kemudian masukkan data untuk prediksi.</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Metrik Evaluasi -->
+      <div class="card mb-4" id="metrics-card" style="display:none">
+        <div class="card-header header-info">Metrik Evaluasi Model</div>
+        <div class="card-body">
+          <div class="row g-2">
+            <div class="col-6"><div class="metric-card"><div class="metric-value" id="m-r2">—</div><div class="metric-label">R² Score</div></div></div>
+            <div class="col-6"><div class="metric-card"><div class="metric-value" id="m-rmse">—</div><div class="metric-label">RMSE (INR)</div></div></div>
+            <div class="col-6"><div class="metric-card"><div class="metric-value" id="m-mae">—</div><div class="metric-label">MAE (INR)</div></div></div>
+            <div class="col-6"><div class="metric-card"><div class="metric-value" id="m-loss">—</div><div class="metric-label">Final Train Loss</div></div></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Grafik Loss -->
+      <div class="card" id="chart-card" style="display:none">
+        <div class="card-header header-secondary">Grafik Training Loss per Epoch</div>
+        <div class="card-body p-2">
+          <canvas id="loss-chart"></canvas>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<script>
+let lossChart = null;
+
+async function trainModel() {
+  const btn = document.getElementById('train-btn');
+  btn.disabled = true;
+  btn.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span>Melatih...';
+
+  document.getElementById('progress-wrap').style.display = 'block';
+  document.getElementById('log-box').textContent = 'Memuat dataset dan memulai training...\n';
+
+  const payload = {
+    lr:         parseFloat(document.getElementById('lr').value),
+    epochs:     parseInt(document.getElementById('epochs').value),
+    hidden:     parseInt(document.getElementById('hidden').value),
+    batch_size: parseInt(document.getElementById('batch').value),
+  };
+
+  let pct = 0;
+  const bar = document.getElementById('prog-bar');
+  const progTimer = setInterval(() => {
+    pct = Math.min(pct + 2, 90);
+    bar.style.width = pct + '%';
+  }, 300);
+
+  try {
+    const res  = await fetch('/train', { method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify(payload) });
+    const data = await res.json();
+    clearInterval(progTimer);
+
+    if (data.status === 'ok') {
+      bar.style.width = '100%';
+      document.getElementById('prog-text').textContent = 'Training selesai!';
+      document.getElementById('prog-loss').textContent = `Loss akhir: ${data.metrics.final_loss}`;
+
+      const log = document.getElementById('log-box');
+      log.textContent = '';
+      data.loss.forEach((v, i) => {
+        if (i % Math.max(1, Math.floor(data.loss.length / 8)) === 0 || i === data.loss.length - 1) {
+          log.textContent += `Epoch ${i+1} | train_loss: ${v.toFixed(5)}\n`;
+        }
+      });
+      log.scrollTop = log.scrollHeight;
+
+      document.getElementById('m-r2').textContent    = data.metrics.r2;
+      document.getElementById('m-rmse').textContent  = data.metrics.rmse.toLocaleString('id-ID');
+      document.getElementById('m-mae').textContent   = data.metrics.mae.toLocaleString('id-ID');
+      document.getElementById('m-loss').textContent  = data.metrics.final_loss;
+      document.getElementById('metrics-card').style.display = 'block';
+      document.getElementById('chart-card').style.display   = 'block';
+
+      drawChart(data.loss, data.val_loss);
+
+      document.getElementById('pred-btn').disabled = false;
+      btn.innerHTML = '↺ Latih Ulang';
+    } else {
+      alert('Error: ' + data.message);
+      btn.innerHTML = '▶ Latih Model';
+    }
+  } catch(e) {
+    clearInterval(progTimer);
+    alert('Gagal menghubungi server: ' + e.message);
+    btn.innerHTML = '▶ Latih Model';
+  }
+  btn.disabled = false;
+}
+
+function drawChart(trainLoss, valLoss) {
+  const ctx = document.getElementById('loss-chart').getContext('2d');
+  if (lossChart) lossChart.destroy();
+
+  const labels = trainLoss.map((_, i) => i + 1);
+  lossChart = new Chart(ctx, {
+    type: 'line',
+    data: {
+      labels,
+      datasets: [
+        { label: 'Training Loss',   data: trainLoss, borderColor: '#5AAAD6', borderWidth: 2, pointRadius: 0, tension: 0.3, fill: false },
+        { label: 'Validation Loss', data: valLoss,   borderColor: '#ED8793', borderWidth: 2, borderDash: [5,3], pointRadius: 0, tension: 0.3, fill: false },
+      ]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      plugins: { legend: { position: 'bottom', labels: { font: { size: 12 } } } },
+      scales: {
+        x: { title: { display: true, text: 'Epoch', font: { size: 12 } } },
+        y: { title: { display: true, text: 'MSE Loss', font: { size: 12 } } }
+      }
+    }
+  });
+}
+
+async function predictRent() {
+  const furn = document.querySelector('input[name="furn"]:checked').value;
+  const anim = document.querySelector('input[name="anim"]:checked').value;
+
+  const payload = {
+    rooms:    parseInt(document.getElementById('rooms').value),
+    bathroom: parseInt(document.getElementById('bath').value),
+    parking:  parseInt(document.getElementById('park').value),
+    furniture: parseInt(furn),
+    animal:   parseInt(anim),
+  };
+
+  const res  = await fetch('/predict', { method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify(payload) });
+  const data = await res.json();
+
+  if (data.status === 'ok') {
+    const amount = Math.round(data.prediction).toLocaleString('id-ID');
+    const furnLabel = furn === '1' ? 'Furnished' : 'Tidak Furnished';
+    const animLabel = anim === '1' ? 'Hewan Diterima' : 'Hewan Tidak Diterima';
+
+    document.getElementById('result-area').innerHTML = `
+      <div class="result-box">
+        <div style="font-size:13px; opacity:0.85; margin-bottom:6px; text-transform:uppercase; letter-spacing:0.05em">Estimasi Harga Sewa</div>
+        <div class="result-amount">₹ ${amount}</div>
+        <div style="font-size:14px; opacity:0.85; margin-top:6px">INR per bulan</div>
+      </div>
+      <div class="row g-2 mt-2">
+        <div class="col-4"><div class="metric-card"><div class="metric-value">${payload.rooms}</div><div class="metric-label">Kamar</div></div></div>
+        <div class="col-4"><div class="metric-card"><div class="metric-value">${payload.bathroom}</div><div class="metric-label">Kamar Mandi</div></div></div>
+        <div class="col-4"><div class="metric-card"><div class="metric-value">${payload.parking}</div><div class="metric-label">Parkir</div></div></div>
+      </div>
+      <div class="d-flex gap-2 mt-2 flex-wrap">
+        <span class="badge bg-primary">${furnLabel}</span>
+        <span class="badge bg-secondary">${animLabel}</span>
+      </div>
+    `;
+  } else {
+    alert('Error: ' + data.message);
+  }
+}
+</script>
+</body>
+</html>
